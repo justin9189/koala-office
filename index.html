@@ -19,35 +19,36 @@
   <div class="intro">
     <h1 data-zh="薛小璐">Fiona</h1>
     <p class="role" lang="en">Welcome to my universe</p>
-    <p class="lead" data-zh="深圳技术大学电子科学与技术专业本科生，有两段海外项目实习经历，英语流利。">Electronic Science and Technology undergraduate at Shenzhen Technology University, with two internships on overseas projects. Fluent in English.</p>
+    <p class="lead" data-zh="我在深圳技术大学读电子科学与技术，今年大四。两段实习做的都是海外项目，英语流利。">I am in my final year of Electronic Science and Technology at Shenzhen Technology University. Both of my internships were on overseas projects, and I speak fluent English.</p>
     <ul class="nums" id="nums"></ul>
-    <p class="acts"><a class="btn main" href="#projects" data-zh="查看项目">See projects</a><a class="btn" href="#contact" data-zh="联系方式">Contact</a></p>
+    <p class="acts"><a class="btn main" href="#projects" data-zh="看看项目">See projects</a><a class="btn" href="#contact" data-zh="联系我">Contact</a></p>
   </div>
-  <div id="tag" aria-hidden="true"></div><div id="bubble" role="status"></div>
-  <div class="tools"><span id="hint"></span><button id="lamp" type="button"></button><button id="lean" type="button"></button></div>
+  <div id="flash" aria-hidden="true"></div><div id="tag" aria-hidden="true"></div><div id="bubble" role="status"></div>
+  <div class="tools"><span id="hint"></span><button id="music" type="button"></button><button id="lamp" type="button"></button><button id="lean" type="button"></button></div>
 </section>
 
 <section id="projects" class="band"><div class="wrap">
-  <h2 data-zh="项目经历">Projects</h2>
-  <p class="sub" data-zh="共六个，点开可以看具体工作内容。">Six in total. Open one to see what I did.</p>
+  <h2 data-zh="做过的项目">Projects</h2>
+  <p class="sub" data-zh="一共六个，点开能看到我具体做了什么。">Six in total. Open one to see what I did.</p>
   <ul id="list"></ul>
 </div></section>
 
 <section id="writing" class="band"><div class="wrap">
   <h2 data-zh="公众号文章">Writing</h2>
-  <p class="sub" data-zh="个人公众号 White and poem，由我独立运营，目前有 10,699 位关注者。以下是我选出的五篇。">I run a personal WeChat account, White and poem, with 10,699 followers. These are five articles I picked.</p>
+  <p class="sub" data-zh="公众号叫 White and poem，一直是我自己在写。现在有 10,699 人关注，总阅读过了 100 万。先挑五篇放在这儿。">I write a WeChat account called White and poem. It has 10,699 followers and more than a million reads in total. Here are five articles I picked.</p>
   <ol id="posts"></ol>
 </div></section>
 
 <section id="about" class="band"><div class="wrap">
   <h2 data-zh="关于我">About me</h2>
-  <div class="who"><img src="photos/portrait.jpg" data-alt-zh="薛小璐的照片" alt="Portrait of Fiona" width="592" height="695"><dl id="facts"></dl></div>
+  <div id="ring" role="group" aria-roledescription="carousel"><div class="orbit"></div><p class="turn"><button type="button" data-go="-1"></button><button type="button" id="hold"></button><button type="button" data-go="1"></button></p></div>
+  <dl id="facts"></dl>
   <div id="trios"></div>
 </div></section>
 
 <section id="contact" class="band"><div class="wrap two">
-  <div><h2 data-zh="联系方式">Contact</h2>
-  <p class="sub" data-zh="如果您正在招聘海外产品、运营或销售岗位，欢迎通过电话或邮件联系我。">If you are hiring for overseas product, operations or sales, please call or email me.</p></div>
+  <div><h2 data-zh="联系我">Contact</h2>
+  <p class="sub" data-zh="有合适的机会，或者想先聊聊，打电话、发邮件都可以。">If you have a role in mind, or just want to talk, call or email me.</p></div>
   <ul id="ways"></ul>
 </div>
 <footer class="wrap"><span>Koala's Office</span><a href="#top" data-zh="回到顶部">Back to top</a></footer></section>
@@ -55,6 +56,8 @@
 <dialog id="sheet" aria-labelledby="dt"><div id="body"></div></dialog>
 <script src="content.js"></script>
 <script src="main.js"></script>
+<script src="ring.js"></script>
 <script src="vendor/three.min.js"></script>
+<script src="music.js"></script>
 <script src="scene.js"></script>
 </body></html>

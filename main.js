@@ -1,5 +1,5 @@
 // Page behaviour: language, project cards, project sheet, articles. The drawn office plugs in through `Site`.
-const Site={lang:"zh",onLang:null,onShift:null};
+const Site={lang:"zh",onLang:null,onRing:null,onShift:null};
 {
 const $=s=>document.querySelector(s),L=(en,zh)=>Site.lang==="zh"?zh:en,{min,max}=Math;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
@@ -8,12 +8,12 @@ const sheet=$("#sheet"),opened=PROJECTS.filter(p=>!p.href);let current=null;
 
 function list(){$("#list").innerHTML=PROJECTS.map(p=>{const t=p[Site.lang];return `<li><a class="card" href="${p.href||"#p-"+p.id}">
   <div class="pic">${p.img?`<img src="photos/${p.img}" alt="" loading="lazy"${p.at?` style="object-position:${p.at}"`:""}>`:`<div class="plate"><b>${esc(t.stats[0][0])}</b><span>${esc(t.stats[2][1])}</span></div>`}</div>
-  <div class="txt"><p class="org">${esc(t.org)}</p><h3>${esc(t.name)}</h3><p class="tags">${esc(t.role)}</p><p class="line">${esc(t.line)}</p><span class="more">${p.href?L("Read the articles","查看文章"):L("See details","查看详情")}</span></div></a></li>`}).join("")}
+  <div class="txt"><p class="org">${esc(t.org)}</p><h3>${esc(t.name)}</h3><p class="tags">${esc(t.role)}</p><p class="line">${esc(t.line)}</p><span class="more">${p.href?L("Read the articles","去看文章"):L("See details","点开看看")}</span></div></a></li>`}).join("")}
 // A number that is still null in content.js is left out until it is filled in.
 function posts(){const zh=Site.lang==="zh",n=(k,v)=>v==null?"":`<li><b>${esc(v)}</b><span>${k}</span></li>`;
   $("#posts").innerHTML=ARTICLES.map(a=>{const[t,d,s]=a[Site.lang];return `<li><div class="imgs n${a.imgs.length}">${a.imgs.map(f=>`<img src="photos/${f}" alt="${esc(L("Picture from the article","文章配图"))}" loading="lazy">`).join("")}</div>
   <div><h3>${esc(t)}</h3><p class="tags">${esc(d)}</p><p>${esc(zh&&a.text||s)}</p>
-  <ul class="count">${n(L("reads","阅读"),a.reads[zh?0:1])}${n(L("likes","点赞"),a.likes)}${n(L("shares","转发"),a.shares)}${n(L("comments","评论"),a.comments)}</ul><a href="${a.url}" target="_blank" rel="noopener">${L("Read the full article on WeChat","在微信阅读全文")}</a></div></li>`}).join("")}
+  <ul class="count">${n(L("reads","阅读"),a.reads[zh?0:1])}${n(L("likes","点赞"),a.likes)}${n(L("shares","转发"),a.shares)}${n(L("comments","评论"),a.comments)}</ul><a href="${a.url}" target="_blank" rel="noopener">${L("Read the full article on WeChat","去微信看全文")}</a></div></li>`}).join("")}
 const stats=a=>a.map(s=>`<li><b>${esc(s[0])}</b><span>${esc(s[1])}</span></li>`).join("");
 function open(p,again){
   const t=p[Site.lang],i=opened.indexOf(p),n=opened.length,swap=sheet.open&&!again;current=p;
@@ -40,7 +40,7 @@ function speak(l){
   $("#facts").innerHTML=FACTS[l].map(f=>`<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join("");
   $("#ways").innerHTML=WAYS.map(([n,v,u])=>`<li><b>${n[l]}</b>${u?`<a href="${u}">${v}</a>`:`<span>${v}</span>`}</li>`).join("");
   $("#trios").innerHTML=TRIOS.map(t=>`<div class="trio"><h3>${esc(t[l][0])}</h3><div>${t[l][1].map(([a,b])=>`<section><h4>${esc(a)}</h4><p>${esc(b)}</p></section>`).join("")}</div></div>`).join("");
-  list();posts();Site.onLang?.();if(current)open(current,true);
+  list();posts();Site.onRing?.();Site.onLang?.();if(current)open(current,true);
 }
 // Language switch: the old words dissolve, then the new ones are wiped in while the stars brighten.
 const WORDS="nav a,h1,h2,h3,.role,.lead,.nums li,.acts>*,.tools>*,.sub,.card .org,.card .tags,.card .line,.more,#posts p,.count li,dt,dd,.trio h4,.trio p,#ways b,footer a";

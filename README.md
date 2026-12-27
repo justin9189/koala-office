@@ -11,14 +11,12 @@
 
 仓库是公开的话，里面的电话、邮箱、照片和工作截图任何人都能看到。
 
-## 从第三版升级
+## 从第四版升级
 
 这几个文件不再使用，可以删掉：
 
-- `models.js`
-- `photos/wechat-internship.jpg`
-- `photos/wechat-travel.jpg`
-- `photos/wechat-university.jpg`
+- `fonts/wkMedium.woff2`、`fonts/wkRegular.woff2`、`fonts/patrick.woff2`
+- `fonts/licenses/OFL-lxgwwenkailite.txt`、`fonts/licenses/OFL-patrickhand.txt`
 
 ## 补上公众号的转发数和评论数
 
@@ -29,6 +27,7 @@
 - 项目、文章、个人信息、联系方式：改 `content.js`，`zh` 是中文，`en` 是英文。
 - 首页介绍和各部分标题：改 `index.html`，中文写在同一个标签的 `data-zh` 里。
 - 看板上的位置、大小、角度和图钉：改 `content.js` 里的 `PINS`、`SCRAPS` 和 `THREADS`。
+- “关于我”里转动的照片：改 `content.js` 里的 `RING`，按顺序写文件名。
 - 图片放在 `photos/`。
 
 `fonts/` 里的字体只包含现在用到的字。以后加了新字，页面照样能显示，只是那几个字会用电脑自带的字体。
@@ -52,6 +51,8 @@ python3 -m http.server 8000
 | `content.js` | 项目、文章、个人信息、看板布置 |
 | `main.js` | 语言切换、列表、项目详情 |
 | `scene.js` | 星空、办公室、看板和互动 |
+| `ring.js` | “关于我”里转动的照片 |
+| `music.js` | 唱片机的音乐，为这个网站写的原创小曲，由浏览器直接演奏 |
 | `paint/` | 手绘图层 |
 | `photos/` | 照片和截图 |
 | `fonts/` | 字体（均为 SIL OFL 开源许可，见 `fonts/licenses/`） |

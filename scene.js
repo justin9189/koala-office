@@ -10,8 +10,8 @@ const S=T&&R?new T.Scene():null,HT=7.5,WD=HT*16/9,D0=14,BX=(.4818-.5)*WD,BY=(.5-
 // ---------- Pinned papers, drawn so that they follow the page language ----------
 const pics={},load=f=>pics[f]??=new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src="photos/"+f});
 const FONT='"Source Sans 3","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif',U=430,href=p=>p.href||PROJECTS.find(q=>q.id===p.id)?.href||"#p-"+p.id;
-const HAND='"Patrick Hand","LXGW WenKai Lite",'+FONT;
-function fitted(x,s,cx,y,w,size,weight=700,FONT_=FONT){x.textAlign="center";do{x.font=`${weight} ${size}px ${FONT_}`;size-=2}while(x.measureText(s).width>w&&size>16);x.fillText(s,cx,y)}
+const HAND='Caveat,"Long Cang",'+FONT; // pen writing for everything on the board
+function fitted(x,s,cx,y,w,size,weight=700,FONT_=FONT){x.textAlign="center";do{x.font=`${weight} ${size}px ${FONT_}`;size-=2}while(x.measureText(s).width>w&&size>16);x.fillText(s,cx,y);if(FONT_===HAND){x.strokeStyle=x.fillStyle;x.lineWidth=size*.010;x.lineJoin="round";x.strokeText(s,cx,y)}}
 // Every scrap on the board is drawn twice, by day (gouache and dark ink) and by night (chalk on black), so the lamp can colour it like the room.
 // PAD is the empty rim around the paper that leaves space for pins, clips and tape.
 const PAD=70,INK=["#2a211c","#e9e0cf"],DAY={cream:"#f1e8d4",white:"#f7f2e6",yellow:"#efcf73",pink:"#dfa597",sage:"#aebd9f",kraft:"#c9a273"},PIN={red:"#a8393b",green:"#5f7d5c",gold:"#d9a441",cream:"#eee2c6"};
@@ -40,11 +40,12 @@ function sheetOf(x,w,h,c,n,o={}){const s=o.skew??7,q=[[PAD+jit(s),PAD+jit(s)],[P
  if(o.lines){x.globalAlpha=n?.3:.4;for(let y=PAD+58;y<PAD+h-10;y+=42)pen(x,[[PAD-5,y],[PAD+w+5,y+jit(3)]],1.6,n?INK[1]:"#7f95a0",false);pen(x,[[PAD+40,PAD],[PAD+40,PAD+h]],2,n?INK[1]:"#b5564f",false)}x.restore();x.globalAlpha=1;
  pen(x,[...pts,pts[0]],3.4,INK[n]);if(o.fold){const[a,b]=q[2],f=46;trace(x,[[a,b-f],[a-f,b],[a-f+7,b-f+6]]);x.fillStyle=n?"#1a1816":"#00000022";x.fill();pen(x,[[a,b-f],[a-f+7,b-f+6],[a-f,b]],2.4,INK[n],false)}}
 const board=(p)=>{const w=Math.round(p.w*U),h=Math.round(p.h*U),c=document.createElement("canvas");c.width=w+2*PAD;c.height=h+2*PAD;return[c,c.getContext("2d",{willReadFrequently:!!p.id}),w,h]};
+let big=1; // larger pen writing on phones
 async function card(p){const pr=PROJECTS.find(q=>q.id===p.id),f=p.img||pr?.img,i=f?await load(f):null,l=Site.lang,zh=l==="zh",name=p[l]||pr?.[l].pin;
- return[0,1].map(n=>{const[c,x,w,h]=board(p),ink=INK[n],mid=PAD+w/2,label=(y,size,W=w-34)=>{x.fillStyle=ink;fitted(x,name,mid,y,W,size,700,HAND)};seed=p.id.charCodeAt(0)*977+p.id.length;
-  if(p.id==="hello"){sheetOf(x,w,h,"yellow",n,{fold:1});x.fillStyle=ink;fitted(x,name,mid,PAD+h*.44,w-50,zh?84:80,700,HAND);pen(x,[[mid-w*.3,PAD+h*.53],[mid+w*.3,PAD+h*.515]],3.5,n?ink:"#a8393b");x.fillStyle=ink;fitted(x,zh?"电话 / 邮箱":"Phone / Email",mid,PAD+h*.74,w-70,50,400,HAND)}
-  else if(!i){sheetOf(x,w,h,"cream",n,{lines:1,torn:1});x.fillStyle=n?ink:"#a8393b";fitted(x,pr[l].stats[0][0],mid+14,PAD+h*.42,w-110,150,700,HAND);pen(x,[[mid-w*.27,PAD+h*.485],[mid+w*.3,PAD+h*.475]],4,n?ink:"#a8393b");x.fillStyle=ink;fitted(x,zh?"独立完成的文章":"articles written",mid+14,PAD+h*.63,w-100,52,400,HAND);x.save();x.translate(14,0);label(PAD+h*.86,zh?66:64,w-80);x.restore()}
-  else{const m=p.frame??24,foot=104;sheetOf(x,w,h,p.paper||"white",n,{fold:p.fold});picture(x,i,PAD+m,PAD+m,w-2*m,h-m-foot,p.ay??.5,n);label(PAD+h-32,zh?64:62)}
+ return[0,1].map(n=>{const[c,x,w,h]=board(p),ink=INK[n],mid=PAD+w/2,label=(y,size,W=w-34)=>{x.fillStyle=ink;fitted(x,name,mid,y,W,size*big,700,HAND)};seed=p.id.charCodeAt(0)*977+p.id.length;
+  if(p.id==="hello"){sheetOf(x,w,h,"yellow",n,{fold:1});x.fillStyle=ink;fitted(x,name,mid,PAD+h*.44,w-40,116,700,HAND);pen(x,[[mid-w*.3,PAD+h*.53],[mid+w*.3,PAD+h*.515]],3.5,n?ink:"#a8393b");x.fillStyle=ink;fitted(x,zh?"电话 / 邮箱":"Phone / Email",mid,PAD+h*.76,w-60,70*big,700,HAND)}
+  else if(!i){sheetOf(x,w,h,"cream",n,{lines:1,torn:1});x.fillStyle=n?ink:"#a8393b";fitted(x,pr[l].stats[0][0],mid+14,PAD+h*.42,w-110,150,700,HAND);pen(x,[[mid-w*.27,PAD+h*.485],[mid+w*.3,PAD+h*.475]],4,n?ink:"#a8393b");x.fillStyle=ink;fitted(x,zh?"自己写的文章":"articles written",mid+14,PAD+h*.645,w-90,70*big,700,HAND);x.save();x.translate(14,0);label(PAD+h*.88,84,w-70);x.restore()}
+  else{const m=p.frame??24,foot=big>1?132:104;sheetOf(x,w,h,p.paper||"white",n,{fold:p.fold});picture(x,i,PAD+m,PAD+m,w-2*m,h-m-foot,p.ay??.5,n);x.save();x.translate(mid,PAD+h-30);x.rotate(jit(.03));x.translate(-mid,-(PAD+h-30));label(PAD+h-30,84,w-(big>1&&p.id==="me"?96:26));x.restore()}
   for(const[k,u,v,a,b]of p.fix)k==="pin"?pushpin(x,PAD+w*u,PAD+h*v,a,n):k==="clip"?clip(x,PAD+w*u,PAD+h*v,n):tape(x,PAD+w*u,PAD+h*v,a,b,n);
   return c})}
 // Loose scraps that only dress the board
@@ -92,13 +93,14 @@ vec3 fillc=c.rgb*w*(1.+hot*.14),pen=mix(chalk*(.86+hot*.14),dark,smoothstep(.15,
 gl_FragColor=vec4(mix(fillc*mix(1.,step(.001,w),back)/max(mix(1.,1.,back),.001),pen,l),max(back>.5?max(w,l):max(body,l),0.)*op);
 if(back>.5){float A=max(w,l);gl_FragColor=vec4(mix(c.rgb*(1.+hot*.1),pen,l/max(A,.001)),A*op);}}`}));
   m.position.set(...at((a+c)/2,d,z));m.renderOrder=10+z*10;W.add(m);return m};
-const room=layer("room",0),desk=layer("desk",.9),koala=layer("koala",.95,[.575,.5,.7,.73]),her=layer("her",1.7);koala.userData.y=koala.position.y;
+const room=layer("room",0),desk=layer("desk",.9),koala=layer("koala",.95,[.667,.471,.787,.665]),her=layer("her",1.7);koala.userData.y=koala.position.y;
 const glowAt=(u,v,z,w,h,o)=>{const s=new T.Sprite(new T.SpriteMaterial({map:soft,color:"#ffc27a",transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,depthTest:false}));s.position.set(...at(u,v,z));s.scale.set(w,h,1);s.renderOrder=o;W.add(s);return s};
 const lamp=glowAt(LAMP[0]+.004,LAMP[1]+.02,.9,3.2,2.4,22),moonGlow=glowAt(.9365,.258,0,1.7,1.7,12),bulbs=[[.24222,.07158],[.27233,.08535],[.30242,.0976],[.33249,.10531],[.36252,.10509],[.39253,.09511],[.42256,.08059],[.4526,.0675],[.48266,.06181],[.51272,.0675],[.54277,.08059],[.5728,.09511],[.60282,.10509],[.63286,.10531],[.66292,.0976],[.693,.08535],[.72311,.07158]].map(([u,v])=>glowAt(u,v,0,.5,.5,12));
 const steam=[0,1,2,3].map(()=>{const s=new T.Sprite(new T.SpriteMaterial({map:soft,transparent:true,opacity:0,depthWrite:false,depthTest:false,color:"#fff6e6"}));s.renderOrder=23;W.add(s);return s});
 const live=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return{c,x:c.getContext("2d"),t,m:new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,depthTest:false,opacity:0})}};
 // Laptop screen: her figures, one at a time
-const lap=live(468,292),lapMesh=(()=>{const g=new T.PlaneGeometry(1,1),q=[[.50398,.56902],[.58312,.57154],[.50094,.65704],[.58086,.66123]].flatMap(([u,v])=>at(u,v,.9));g.setAttribute("position",new T.Float32BufferAttribute(q,3));const m=new T.Mesh(g,lap.m);m.renderOrder=19.2;W.add(m);return m})();
+const lap=live(468,292),lapMesh=(()=>{const g=new T.PlaneGeometry(1,1),q=[[.51745,.5821],[.58737,.58412],[.51536,.6594],[.58589,.66249]].flatMap(([u,v])=>at(u,v,.9));g.setAttribute("position",new T.Float32BufferAttribute(q,3));const m=new T.Mesh(g,lap.m);m.renderOrder=19.2;W.add(m);return m})();
+const quad=(q,mat,o)=>{const g=new T.PlaneGeometry(1,1);g.setAttribute("position",new T.Float32BufferAttribute(q.flatMap(([u,v])=>at(u,v,.9)),3));const m=new T.Mesh(g,mat);m.renderOrder=o;W.add(m);return m};
 let slide=-1,typed=-1;function type(){const n=NUMS[Site.lang],i=Math.floor(clock/4.5)%n.length,u=min(1,(clock/4.5%1)*4.5/.9),k=i*100+Math.floor(u*24);if(k===typed)return;typed=k;const{x}=lap;x.fillStyle="#f3ecdc";x.fillRect(0,0,468,292);x.fillStyle="#7a3038";x.fillRect(0,0,468,34);x.fillStyle="#f3ecdc";for(const a of[22,42,62]){x.beginPath();x.arc(a,17,6,0,7);x.fill()}
   x.save();x.beginPath();x.rect(0,40,468*(1-Math.pow(1-u,3)),250);x.clip();x.fillStyle="#2a2320";fitted(x,n[i][0],234,170,410,104);x.fillStyle="#5d534b";fitted(x,n[i][1],234,232,410,40,500);x.restore();lap.t.needsUpdate=true}
 // Globe: turned by hand
@@ -108,6 +110,18 @@ let spin=0,speed=0;function turnGlobe(){const{x}=orb,lit=min(1,drawn.lit.value*1
   for(const[lo,la,w,h]of land){x.beginPath();let on=0;for(let i=0;i<=26;i++){const t=i/26*2*PI,j=1+.18*sin(t*3+lo*5)+.1*sin(t*5+lo),L=lo+spin+cos(t)*w*j,B=la+sin(t)*h*j,z=cos(B)*cos(L);const X=z>0?cos(B)*sin(L):Math.sign(sin(L))*cos(B);if(z>0)on=1;x.lineTo(X*82,-sin(B)*82)}if(on){x.closePath();x.fill();x.stroke()}}
   x.globalAlpha=.5;x.lineWidth=1.6;for(let i=0;i<6;i++){const L=spin+i*PI/3;if(cos(L)<0)continue;x.beginPath();x.ellipse(0,0,Math.abs(sin(L))*82,82,0,sin(L)<0?PI/2:-PI/2,sin(L)<0?PI*1.5:PI/2);x.stroke()}for(const y of[-.5,0,.5]){x.beginPath();x.moveTo(-82,y*82);x.quadraticCurveTo(0,y*82+9,82,y*82);x.stroke()}
   x.restore();x.strokeStyle=pen;x.lineWidth=4.5;x.beginPath();x.arc(90,90,82,0,7);x.stroke();orb.t.needsUpdate=true}
+// Record player: the disc turns and the arm swings in while music plays
+const deck=live(480,334),deckMesh=quad([[.59346,.57321],[.6772,.57433],[.59296,.66847],[.67885,.6704]],deck.m,19.3);let turned=0,arm=0;
+function drawDeck(){const{x}=deck,lit=min(1,drawn.lit.value*1.6),mixc=(a,b)=>`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*lit))})`,pen=mixc([225,215,196],[38,30,26]);x.clearRect(0,0,480,334);x.lineCap="round";
+ x.save();x.translate(192,167);x.fillStyle=mixc([10,9,8],[74,44,28]);x.beginPath();x.arc(4,6,146,0,7);x.fill();x.fillStyle=mixc([4,4,4],[36,32,31]);x.beginPath();x.arc(0,0,142,0,7);x.fill();x.strokeStyle=pen;x.lineWidth=5;x.stroke();
+ x.strokeStyle=mixc([120,114,104],[92,84,78]);x.lineWidth=1.6;for(const q of[126,112,98,84,70]){x.beginPath();x.arc(0,0,q,.2+q,5.6+q);x.stroke()}
+ x.rotate(turned);x.globalAlpha=.34;x.strokeStyle=mixc([200,190,170],[214,196,168]);x.lineWidth=5;for(const a of[0,PI])for(const q of[122,104,86,70]){x.beginPath();x.arc(0,0,q,a-.16,a+.2);x.stroke()}x.globalAlpha=1;
+ x.fillStyle=mixc([20,18,16],[178,66,58]);x.beginPath();x.arc(0,0,52,0,7);x.fill();x.strokeStyle=pen;x.lineWidth=3.5;x.stroke();x.fillStyle=mixc([225,215,196],[244,232,206]);for(const k of[-1,1]){x.beginPath();x.arc(k*17,-12,10,0,7);x.fill()}x.beginPath();x.ellipse(0,0,20,19,0,0,7);x.fill();x.fillStyle=mixc([10,9,8],[60,30,26]);x.beginPath();x.ellipse(0,3,5,8,0,0,7);x.fill();x.fillRect(-24,29,48,4);x.restore();
+ x.save();x.translate(418,58);x.fillStyle=mixc([10,9,8],[206,196,176]);x.strokeStyle=pen;x.lineWidth=4;x.beginPath();x.arc(0,0,25,0,7);x.fill();x.stroke();x.rotate(.02+arm*.44);for(const[c,w]of[[pen,15],[mixc([10,9,8],[222,212,192]),8]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(0,-22);x.lineTo(0,150);x.lineTo(-20,192);x.stroke()}x.fillStyle=pen;x.translate(-20,192);x.rotate(.42);x.fillRect(-9,-4,18,30);x.restore();
+ x.fillStyle=mixc([10,9,8],[195,154,85]);x.strokeStyle=pen;x.lineWidth=3.5;for(const y of[278]){x.beginPath();x.arc(430,y,17,0,7);x.fill();x.stroke()}x.beginPath();x.moveTo(430,278);x.lineTo(430+cos(-2+arm*2)*14,278+sin(-2+arm*2)*14);x.stroke();deck.t.needsUpdate=true}
+const glyphs=["♪","♫","♪"].map(g=>{const{c,x,t}=live(96,96);x.font="76px serif";x.textAlign="center";x.fillStyle="#f6dfae";x.fillText(g,48,74);t.needsUpdate=true;const s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,opacity:0,depthWrite:false,depthTest:false}));s.renderOrder=23;W.add(s);return s});
+// Candle: a flame that flickers, and a curl of smoke when it is put out
+const flame=(()=>{const{c,x,t}=live(64,110),g=x.createRadialGradient(32,80,3,32,66,46);g.addColorStop(0,"#fffbe6");g.addColorStop(.4,"#ffd873");g.addColorStop(1,"#f08a2c");x.fillStyle=g;x.beginPath();x.moveTo(32,6);x.bezierCurveTo(40,40,58,58,50,84);x.bezierCurveTo(44,104,20,104,14,84);x.bezierCurveTo(8,60,26,42,32,6);x.fill();x.strokeStyle="#7a3a16";x.lineWidth=3;x.stroke();t.needsUpdate=true;const s=new T.Mesh(new T.PlaneGeometry(.1,.175).translate(0,.08,0),new T.MeshBasicMaterial({map:t,transparent:true,opacity:0,depthWrite:false,depthTest:false}));s.position.set(...at(.2404,.6295,.92));s.renderOrder=19.5;W.add(s);return s})(),flameGlow=glowAt(.2404,.615,.9,1.3,1.2,19.4),smoke=[0,1,2,3].map(()=>{const s=new T.Sprite(steam[0].material.clone());s.renderOrder=23;W.add(s);return s});
 // Paper takes the lamp light the way the room does: chalk at night, colour once the wash reaches it, warmer near the lamp
 const paperMat=()=>new T.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,uniforms:{day:{value:null},night:{value:null},lit:drawn.lit,op:{value:0},up:{value:0}},
  vertexShader:`varying vec2 q,p;void main(){q=uv;vec4 w=modelMatrix*vec4(position,1.);p=vec2(w.x/${WD.toFixed(4)}+.5,w.y/${HT.toFixed(4)}+.5);gl_Position=projectionMatrix*viewMatrix*w;}`,
@@ -126,7 +140,15 @@ const thread=(()=>{const w=6.9,h=3.5,q=300,c=[0,1].map(n=>{const c=document.crea
    for(const[X,Y]of[A,B]){x.strokeStyle=n?INK[1]:"#b5423f";x.lineWidth=3;x.beginPath();x.ellipse(X,Y,6,4,0,0,7);x.stroke()}}return c});
  const m=new T.Mesh(new T.PlaneGeometry(w,h),paperMat());m.position.set(BX,BY,.05);m.renderOrder=11.4;W.add(m);wear(m,c);return m})();
 let first=true;
-async function paper(quiet){const l=Site.lang;try{const words=[...PROJECTS.map(p=>p[l].pin+(p[l].stats?.[0][0]||"")),...PINS.map(p=>p[l]||""),"独立完成的文章电话邮箱 / articles written0123456789+"].join("");await Promise.allSettled([document.fonts.load('700 40px "LXGW WenKai Lite"',words),document.fonts.load('400 40px "LXGW WenKai Lite"',words),document.fonts.load('400 40px "Patrick Hand"',words),...[500,700].flatMap(w=>["Source Sans 3","Noto Sans SC"].map(f=>document.fonts.load(`${w} 40px "${f}"`,words)))])}catch{}
+// Instant photo on the desk: small drawings, one after another
+const quadPhoto=quad([[.6767,.61744],[.70736,.6187],[.6763,.67115],[.70706,.67267]],paperMat(),19.6);let shot=-1,fresh=-9;
+const oval=(x,a,b,p,q,c,n,w=4,s=0,e=2*PI)=>{const L=Array.from({length:17},(_,i)=>[a+cos(s+(e-s)*i/16)*p,b+sin(s+(e-s)*i/16)*q]);if(c){trace(x,L);x.fillStyle=n?"#12100e":c;x.fill()}pen(x,L,w,INK[n],false)};
+const VIEWS=[["#a9c0b4",(x,n)=>{for(const k of[-1,1])oval(x,150+k*74,104,42,42,"#a9a59c",n);oval(x,150,160,84,78,"#b5b1a8",n);oval(x,150,172,17,28,"#2f2925",n);for(const k of[-1,1]){x.fillStyle=n?INK[1]:"#2f2925";x.beginPath();x.arc(150+k*40,146,8,0,7);x.fill()}pen(x,[[130,212],[150,220],[170,212]],4,INK[n],false);trace(x,[[80,300],[104,236],[150,250],[196,236],[220,300]]);x.fillStyle=n?"#12100e":"#7a3038";x.fill();pen(x,[[80,300],[104,236],[150,250],[196,236],[220,300]],4,INK[n],false)}],
+ ["#e9b27c",(x,n)=>{oval(x,150,150,52,52,"#d8674a",n);x.fillStyle=n?"#0c0b0a":"#5f8078";x.fillRect(0,168,300,132);for(let k=0;k<6;k++)pen(x,Array.from({length:9},(_,i)=>[i*38,176+k*22+sin(i*1.3+k*2)*5]),k?2.4:4,INK[n],false);for(const[a,b]of[[70,70],[104,54],[222,82]])pen(x,[[a-16,b-7],[a,b+3],[a+16,b-8]],3.4,INK[n],false)}],
+ ["#2b2724",(x,n)=>{x.fillStyle="#f2e2b4";for(let k=0;k<26;k++){x.beginPath();x.arc(rnd()*300,rnd()*190,1.5+rnd()*2.2,0,7);x.fill()}oval(x,205,86,36,36,n?0:"#f3dd9c",1);trace(x,[[0,250],[60,176],[112,228],[176,150],[250,224],[300,190],[300,300],[0,300]]);x.fillStyle=n?"#0c0b0a":"#6d7c68";x.fill();pen(x,[[0,250],[60,176],[112,228],[176,150],[250,224],[300,190]],4,INK[1],false)}]];
+function develop(){shot=(shot+1)%VIEWS.length;const[bg,art]=VIEWS[shot];wear(quadPhoto,[0,1].map(n=>{const c=document.createElement("canvas");c.width=c.height=300;const x=c.getContext("2d");seed=5+shot;x.fillStyle=n?"#0c0b0a":bg;x.fillRect(0,0,300,300);art(x,n);pen(x,[[3,3],[297,3],[297,297],[3,297],[3,3]],6,INK[n],false);return c}));fresh=clock;if(calm)draw(0)}
+
+async function paper(quiet){big=min(innerWidth,innerHeight)<=640?1.34:1;const l=Site.lang;try{const words=[...PROJECTS.map(p=>p[l].pin+(p[l].stats?.[0][0]||"")),...PINS.map(p=>p[l]||""),"自己写的文章电话邮箱 / articles written0123456789+"].join("");await Promise.allSettled([document.fonts.load('400 40px "Long Cang"',words),document.fonts.load('700 40px Caveat',words),...[500,700].flatMap(w=>["Source Sans 3","Noto Sans SC"].map(f=>document.fonts.load(`${w} 40px "${f}"`,words)))])}catch{}
   const cs=await Promise.all(PINS.map(card));if(l!==Site.lang)return;
   pins.forEach((o,i)=>{const put=()=>wear(o.m,cs[i]);if(first||calm||quiet===true)put();else{o.turn=-i*.07;o.swap=put}});first=false;if(calm)draw(0)}
 
@@ -136,18 +158,19 @@ let late;document.fonts?.addEventListener("loadingdone",()=>{clearTimeout(late);
 // ---------- Camera: 0 behind her at the desk, 1 leaning in to the board ----------
 let clockStart=null,where=0,mix=0,pan=0,panTo=0,mx=0,my=0,wd=1,hg=1,near=calm?1:0,clock=0,shiftAt=-9,hot=null;
 const ease=t=>t*t*(3-2*t),lerp=(a,b,t)=>a+(b-a)*t;
-function pose(i){const a=wd/hg,k=Math.tan(PI/12),narrow=wd<=1000,phone=wd<=640;
-  if(i===0){if(narrow){const see=phone?8.6:11.4,d=see/(2*k*a),tall=see/a;return{x:BX+(phone?.25:.5),y:tall*.5-(phone?3.7:4.1),d,free:0}}
-    const text=max(20,(wd-1240)/2)+415,span=max(WD*1.31,HT*.98*a,11.3*wd/(wd-text)); // the desk starts where the introduction ends
-    return{x:WD/2+.12-span/2,y:-.05,d:span/(2*k*a),free:0}}
-  const d=max((phone?5.3:4.15)/(2*k),phone?0:7.3/(2*k*a)),half=k*d*a;return{x:BX,y:BY-(phone?.3:.26),d,free:max(0,3.55-half)}}
+// Both views fit whole into the free part of the opening screen, whatever its shape: beside the introduction, or under it.
+const ROOM=[-4.73,-3.62,6.58,3.5],BOARD=[BX-3.45,BY-1.68,BX+3.45,BY+1.68];let free=[0,0,1,1],open_=[0,0,1,1];
+function pose(i){const[x0,y0,x1,y1]=i?BOARD:ROOM,[l,t,r,b]=i?open_:free,k=min((r-l)/(x1-x0),(b-t)/(y1-y0));
+  return{x:(x0+x1)/2-((l+r)/2-wd/2)/k,y:(y0+y1)/2+((t+b)/2-hg/2)/k,d:hg/k/(2*Math.tan(PI/12))}}
+function measure(){const n=hero.querySelector(".intro"),u=hero.querySelector(".tools"),side=getComputedStyle(n).position==="absolute",foot=hg-u.offsetTop+8,edge=max(0,(wd-1560)/2);
+  free=side?[n.offsetLeft+n.offsetWidth+16,8,wd-edge,hg-(hg<560?foot:14)]:[4,n.offsetTop+n.offsetHeight+10,wd-4,hg-foot];open_=[10,12,wd-10,hg-foot]}
 function view(){const e=ease(mix),A=pose(0),B=pose(1),z=1-Math.pow(1-near,3);
-  const free=lerp(A.free,B.free,e);panTo=max(-1,min(1,panTo));const x=lerp(A.x,B.x,e)+pan*max(free,.25)+mx*.22,y=lerp(A.y,B.y,e)-my*.12,d=lerp(A.d,B.d,e)*(1+(1-z)*.3);
-  C.position.set(x,y,d);C.rotation.set(0,0,0);C.updateMatrixWorld();hero.classList.toggle("pan",max(A.free,B.free)>.6&&where>0)}
+  panTo=max(-1,min(1,panTo));const x=lerp(A.x,B.x,e)+pan*.12+mx*.22,y=lerp(A.y,B.y,e)-my*.12,d=lerp(A.d,B.d,e)*(1+(1-z)*.3);
+  C.position.set(x,y,d);C.rotation.set(0,0,0);C.updateMatrixWorld();}
 function cover(){const t=S.background;if(!t)return;const k=wd/hg/(2200/1240);t.repeat.set(min(1,k),min(1,1/k));t.offset.set((1-t.repeat.x)/2,(1-t.repeat.y)/2)}
-function size(){const r=hero.getBoundingClientRect();wd=max(1,r.width);hg=max(1,r.height);R.setSize(wd,hg,false);C.aspect=wd/hg;C.updateProjectionMatrix();cover();starMat.uniforms.px.value=R.getPixelRatio()*min(1.15,.75+hg/2200);if(calm)draw(0)}
+function size(){const r=hero.getBoundingClientRect();wd=max(1,r.width);hg=max(1,r.height);R.setSize(wd,hg,false);measure();C.aspect=wd/hg;C.updateProjectionMatrix();cover();starMat.uniforms.px.value=R.getPixelRatio()*min(1.15,.75+hg/2200);if(calm)draw(0)}
 function names(){say();paper()}
-function say(){const zh=Site.lang==="zh",pan=hero.classList.contains("pan");$("lean").textContent=where?(zh?"返回":"Back"):(zh?"放大看板":"Zoom in");$("lamp").textContent=lampOn?(zh?"关灯":"Lamp off"):(zh?"开灯":"Lamp on");$("bubble").classList.remove("on");typed=-1;$("hint").textContent=where&&pan?(zh?"左右拖动，点开作品":"Drag sideways, tap to open"):where?(zh?"点击作品查看详情":"Select a project to open it"):zh?"作品和物件都可以点":"Projects and objects are clickable"}
+function say(){const zh=Site.lang==="zh",pan=hero.classList.contains("pan");$("lean").textContent=where?(zh?"返回":"Back"):(zh?"凑近看板":"Zoom in");$("lamp").textContent=lampOn?(zh?"关灯":"Lamp off"):(zh?"开灯":"Lamp on");$("music").textContent=Music.on?(zh?"停音乐":"Stop music"):(zh?"放音乐":"Play music");$("bubble").classList.remove("on");typed=-1;$("hint").textContent=where&&pan?(zh?"左右滑，点开看":"Drag sideways, tap to open"):where?(zh?"点开看看":"Open any of these"):zh?"板上和桌上的东西都能点":"Everything here can be clicked"}
 Site.onLang=names;Site.onShift=()=>{shiftAt=clock};
 
 // ---------- Input ----------
@@ -155,20 +178,26 @@ const ray=new T.Raycaster(),pt=new T.Vector2();let drag=null;
 function hit(e){const r=cv.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);ray.setFromCamera(pt,C);const near=item();if(near)return"i:"+near;
   const h=ray.intersectObjects(pins.map(o=>o.m)).sort((a,b)=>b.object.renderOrder-a.object.renderOrder)[0];
   return h&&!(where===0&&ray.intersectObject(her)[0]&&blocked(h.point))?h.object.userData.id:null}
-// Behind her head a pin cannot be pressed until the view leans in
-const blocked=p=>Math.abs(p.x-BX+.67)<.6&&p.y<BY-1.0;
+// Behind the head a pin cannot be pressed until the view leans in
+const blocked=p=>Math.abs(p.x-BX+1.2)<.6&&p.y<BY-1.05;
 // Things in the room: centre and half size in the picture, layer depth, name shown on hover, and what a click does
-const ITEMS={lamp:{u:0.231,v:0.581,a:0.058,b:0.115,z:.9,zh:()=>lampOn?"关灯":"开灯",en:()=>lampOn?"Lamp off":"Lamp on",do:()=>toggle()},
- koala:{u:.638,v:.615,a:.042,b:.085,z:.95,zh:"考拉",en:"Koala",do:()=>{hop=clock;chat()}},
- laptop:{u:.541,v:.62,a:.047,b:.065,z:.9,zh:"公众号文章",en:"Writing",do:()=>location.hash="#writing"},
- globe:{u:.8125,v:.65,a:.026,b:.06,z:0,zh:"转动地球仪",en:"Spin the globe",do:()=>{speed=9}},
- moon:{u:.94,v:.258,a:.03,b:.05,z:0,zh:"流星",en:"Shooting stars",do:()=>{shower=clock}},
+const ITEMS={candle:{u:.2404,v:.64,a:.021,b:.05,z:.9,zh:()=>flameOn?"吹灭蜡烛":"点蜡烛",en:()=>flameOn?"Blow out":"Light the candle",do:()=>{flameOn=!flameOn;puffed=flameOn?-9:clock;if(calm)draw(0)}},
+ lamp:{u:.231,v:.58,a:.058,b:.115,z:.9,zh:()=>lampOn?"关灯":"开灯",en:()=>lampOn?"Lamp off":"Lamp on",do:()=>toggle()},
+ record:{u:.636,v:.621,a:.043,b:.052,z:.9,zh:()=>Music.on?"停音乐":"放音乐",en:()=>Music.on?"Stop music":"Play music",do:()=>tune()},
+ photo:{u:.6918,v:.645,a:.018,b:.037,z:.9,zh:"换一张",en:"Next photo",do:()=>develop()},
+ koala:{u:.727,v:.575,a:.038,b:.078,z:.95,zh:"考拉",en:"Koala",do:()=>{hop=clock;chat()}},
+ laptop:{u:0.5515,v:.622,a:.037,b:.045,z:.9,zh:"公众号文章",en:"Writing",do:()=>location.hash="#writing"},
+ camera:{u:.883,v:.508,a:.021,b:.03,z:0,zh:"拍一张",en:"Take a picture",do:()=>{const f=$("flash");if(!calm)f.animate([{opacity:.85},{opacity:0}],{duration:520,easing:"ease-out"});develop()}},
+ globe:{u:.8125,v:.65,a:.026,b:.06,z:0,zh:"转一下",en:"Spin the globe",do:()=>{speed=9}},
+ moon:{u:.94,v:.258,a:.03,b:.05,z:0,zh:"看流星",en:"Shooting stars",do:()=>{shower=clock}},
  books:{u:.925,v:.40,a:.055,b:.06,z:0,zh:"关于我",en:"About me",do:()=>location.hash="#about"}};
+let flameOn=true,puffed=-9;
+function tune(){Music.on?Music.stop():Music.play();say();if(calm){arm=Music.on?1:0;draw(0)}}
 const item=()=>{if(mix>.25)return null;for(const k in ITEMS){const i=ITEMS[k],p=ray.ray.origin.clone().addScaledVector(ray.ray.direction,(i.z-C.position.z)/ray.ray.direction.z),[x,y]=at(i.u,i.v,i.z),s=(D0-i.z)/D0;if(Math.abs(p.x-x)<i.a*WD*s&&Math.abs(p.y-y)<i.b*HT*s)return k}return null};
 let lampOn=calm,hop=-9,shower=-99,line2=-1,bubbleTill=0;
 function toggle(v=!lampOn){lampOn=v;lampSet=true;say();if(calm){drawn.lit.value=v?1:0;draw(0)}}
 let lampSet=calm;
-const LINES={zh:["你好，欢迎来坐坐。","板子上的作品都可以点开看。","书架上的月亮，可以点一下。"],en:["Hi, come on in.","Every project on the board opens.","Try the moon on the shelf."]};
+const LINES={zh:["来啦，随便坐。","唱片机能放歌，你点一下。","晚上记得看看月亮。"],en:["Hey, have a seat.","The record player works. Try it.","Click the moon, too."]};
 function chat(){line2=(line2+1)%3;$("bubble").textContent=LINES[Site.lang][line2];$("bubble").classList.add("on");bubbleTill=clock+4.5;if(calm)draw(0)}
 const spot=(u,v,z)=>{const p=new T.Vector3(...at(u,v,z)).project(C);return[(p.x*.5+.5)*wd,(.5-p.y*.5)*hg]};
 cv.addEventListener("pointerdown",e=>drag={x:e.clientX,pan:panTo,moved:false});
@@ -177,7 +206,7 @@ addEventListener("pointermove",e=>{if(e.pointerType==="mouse"){mx=e.clientX/inne
   else if(e.target===cv){hot=hit(e);cv.style.cursor=hot?"pointer":"default"}else hot=null});
 addEventListener("pointerup",e=>{if(drag&&!drag.moved&&e.target===cv){const h=hit(e);if(h?.startsWith("i:"))ITEMS[h.slice(2)].do();else if(h)location.hash=href(PINS.find(p=>p.id===h))}drag=null});addEventListener("pointercancel",()=>drag=null);
 function go(v){where=v;panTo=0;hero.classList.toggle("in",v>0);if(calm){mix=v;pan=0;draw(0)}view();say()}
-$("lean").onclick=()=>go(where?0:1);$("lamp").onclick=()=>toggle();
+$("lean").onclick=()=>go(where?0:1);$("lamp").onclick=()=>toggle();$("music").onclick=()=>tune();
 addEventListener("keydown",e=>{if($("sheet").open)return;if(e.key==="Escape"&&where)go(where-1);if(where&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)&&/^Arrow(Left|Right)$/.test(e.key))panTo+=e.key==="ArrowLeft"?-.35:.35});
 
 // ---------- Frame ----------
@@ -194,8 +223,13 @@ function draw(dt){
   {const t=(clock-hop)/.75,j=t<1?Math.abs(sin(t*PI*2))*(1-t):0,b=1+sin(clock*1.7)*.004+(isHot("koala")?.012*sin(clock*9):0);koala.position.y=koala.userData.y+j*.34;koala.scale.set(1+(t<1?.07*cos(t*PI*4)*(1-t):0),b-(t<1?.09*cos(t*PI*4)*(1-t):0),1);koala.rotation.z=t<1?sin(t*PI*4)*.05*(1-t):0}
   lamp.material.opacity=lit*flick*(.2+.012*sin(clock*2.1)+.01*sin(clock*7.3))*(1-lean*.6);moonGlow.material.opacity=lit*(.16+.03*sin(clock*1.1)+.2*isHot("moon"));
   bulbs.forEach((b,i)=>b.material.opacity=lit*(.3+.22*sin(clock*(1.1+i%4*.3)+i*2.1)));
-  steam.forEach((s,i)=>{const u=(clock*.2+i/4)%1,[x,y]=at(.3456,.645,.95);s.position.set(x+sin(u*6+i)*.05,y+u*.55,.95);s.scale.setScalar(.1+u*.22);s.material.opacity=min(1,shown/3)*(.08+.2*lit)*sin(u*PI)*(1-lean)});
+  steam.forEach((s,i)=>{const u=(clock*.2+i/4)%1,[x,y]=at(0.5952,0.6491,.95);s.position.set(x+sin(u*6+i)*.05,y+u*.55,.95);s.scale.setScalar(.1+u*.22);s.material.opacity=min(1,shown/3)*(.08+.2*lit)*sin(u*PI)*(1-lean)});
   const up=max(0,min(1,(shown-1.6)/.8));lap.m.opacity=up*(.72+.28*lit)*(1-lean);lapMesh.visible=lean<1&&up>0;if(up)type();
+  {const on=Music.on,o=up*(1-lean),before=arm;arm+=((on?1:0)-arm)*(calm?1:min(1,dt*3.2));if(on&&arm>.8&&!calm)turned+=dt*3.49;deck.m.opacity=o;deckMesh.visible=o>0;if(o&&(on||Math.abs(before-arm)>.0005||was!==U.lit.value||!deck.done||calm)){deck.done=1;drawDeck()}
+   glyphs.forEach((g,i)=>{const u=(clock*.28+i/3)%1,[x,y]=at(.625+i*.012,.56,.95);g.position.set(x+sin(u*7+i*2)*.12,y+u*.95,.95);g.scale.setScalar(.2+u*.06);g.material.opacity=on&&!calm?o*sin(u*PI)*.9:0});
+   quadPhoto.material.uniforms.op.value=quadPhoto.material.uniforms.day.value?o*min(1,.25+(clock-fresh)*1.4):0;quadPhoto.material.uniforms.up.value=isHot("photo")*.6;
+   const f=flameOn?o:0;flame.material.opacity+=(f-flame.material.opacity)*(calm?1:min(1,dt*10));flame.scale.set(1+sin(clock*11)*.05,1+sin(clock*7.3)*.09+sin(clock*17)*.05,1);flame.rotation.z=sin(clock*3.1)*.05;flameGlow.material.opacity=flame.material.opacity*(.42+.05*sin(clock*9)+.03*sin(clock*23));
+   smoke.forEach((s,i)=>{const u=(clock-puffed)*.45-i*.12,[x,y]=at(.2404,.62,.95);s.position.set(x+sin(u*8+i)*.05*u*2,y+u*.8,.95);s.scale.setScalar(.07+max(0,u)*.2);s.material.opacity=u>0&&u<1?.34*sin(u*PI)*o:0})}
   orb.m.opacity=up;if(up&&(speed>.02||was!==U.lit.value||!orb.done||calm)){spin+=speed*dt;speed*=exp(-dt*.9);orb.done=1;turnGlobe()}
   for(const o of pins){o.up+=((hot===o.p.id?1:0)-o.up)*(calm?1:min(1,dt*9));
     if(o.turn<1){const b=o.turn;o.turn=min(1,o.turn+dt/.75);if(b<.5&&o.turn>=.5){o.swap?.();o.swap=null}}
@@ -206,12 +240,12 @@ function draw(dt){
   galaxy.o.rotation.z=clock*.012;
   view();
   {const k=80/HT/2,a=wd/hg,g=galaxy.tilt,fov=Math.tan(PI/12),phone=wd<=1000;g.position.set(C.position.x-70*fov*a*(phone?-.45:.62),C.position.y+70*fov*(phone?.72:.5),C.position.z-70);g.scale.setScalar(phone?.42:.62)}
-  const tag=$("tag"),it=hot?.startsWith("i:")&&!drag?ITEMS[hot.slice(2)]:null;tag.classList.toggle("on",!!it);if(it){const n=it[Site.lang],[x,y]=spot(it.u,it.v-it.b,it.z);tag.textContent=typeof n==="function"?n():n;tag.style.translate=`calc(${x.toFixed(1)}px - 50%) calc(${y.toFixed(1)}px - 120%)`}
-  const bb=$("bubble");if(clock>bubbleTill||mix>.25)bb.classList.remove("on");if(bb.classList.contains("on")){tag.classList.remove("on");const[x,y]=spot(.638,.535,.95),half=bb.offsetWidth/2+10;bb.style.translate=`calc(${max(half,min(wd-half,x)).toFixed(1)}px - 50%) calc(${y.toFixed(1)}px - 118%)`}
+  const tag=$("tag"),it=hot?.startsWith("i:")&&!drag?ITEMS[hot.slice(2)]:null;tag.classList.toggle("on",!!it);if(it){const n=it[Site.lang],[x,y]=spot(it.u,it.v-it.b,it.z);tag.textContent=typeof n==="function"?n():n;const half=tag.offsetWidth/2+6;tag.style.translate=`calc(${max(half,min(wd-half,x)).toFixed(1)}px - 50%) calc(${y.toFixed(1)}px - 120%)`}
+  const bb=$("bubble");if(clock>bubbleTill||mix>.25)bb.classList.remove("on");if(bb.classList.contains("on")){tag.classList.remove("on");const[x,y]=spot(.727,.495,.95),half=bb.offsetWidth/2+10;bb.style.translate=`calc(${max(half,min(wd-half,x)).toFixed(1)}px - 50%) calc(${y.toFixed(1)}px - 118%)`}
   R.render(S,C)}
 let seen=true,prev=0;const eye=new IntersectionObserver(e=>seen=e[0].isIntersecting);eye.observe(hero);
-names();size();const fit=new ResizeObserver(size);fit.observe(hero);
-Site.debug={draw,go,spot,ITEMS,toggle,state:()=>({lampOn,lit:drawn.lit.value,spin,hop,shower,clock})};
+names();size();develop();const fit=new ResizeObserver(size);fit.observe(hero);
+Site.debug={draw,go,spot,ITEMS,toggle,state:()=>({flameOn,shot,music:Music.on,arm,lampOn,lit:drawn.lit.value,spin,hop,shower,clock})};
 if(calm){draw(1);return}
 requestAnimationFrame(function loop(now){requestAnimationFrame(loop);if(window.STOP)return;const dt=min(.05,(now-prev)/1000||0);prev=now;if(seen&&!$("sheet").open)draw(dt)});
 })();
