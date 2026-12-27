@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Koala's Office</title>
+<meta name="description" content="A portfolio website prototype for an electronics engineer. Visitors start in a 3D starry sky, fly into a small office floating on an asteroid where a koala is soldering, and click objects on the desk to open projects. A plain project list with filters, code samples and an English and Chinese switch sits right below. Dark night colours with coral accents.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header>
+  <a class="logo" href="#top"><svg viewBox="0 0 32 26" aria-hidden="true"><circle cx="6" cy="8" r="6"/><circle cx="26" cy="8" r="6"/><ellipse cx="16" cy="14" rx="11" ry="11.5"/><ellipse class="n" cx="16" cy="16" rx="3" ry="4.6"/><circle class="n" cx="10.5" cy="12.5" r="1.4"/><circle class="n" cx="21.5" cy="12.5" r="1.4"/></svg>Koala's Office</a>
+  <nav><a href="#projects" data-zh="项目">Projects</a><a href="#about" data-zh="关于">About</a><a href="#contact" data-zh="联系">Contact</a></nav>
+  <button id="lang" type="button" lang="zh" aria-label="切换到中文">中文</button>
+</header>
+<main>
+<section id="top" class="hero">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div id="labels"></div>
+  <div class="intro">
+    <h1>Psyche</h1>
+    <p class="lead" data-zh="电子工程方向。我设计电路板，写单片机固件，也写测试它们的代码。">Electronics engineer. I design circuit boards, write the firmware that runs on them, and build the code that tests them.</p>
+    <p class="acts"><button id="enter" class="main" type="button" data-zh="进入办公室">Enter the office</button><a class="btn" href="#projects" data-zh="直接看项目">Go straight to projects</a></p>
+  </div>
+  <div class="inside">
+    <p id="hint" data-zh="点桌上的东西，打开对应的项目。左右拖动可以转视角。">Click anything on or around the desk to open its project. Drag to look around.</p>
+    <div class="dock" id="dock"></div>
+    <button id="leave" type="button" data-zh="回到星空">Back to the stars</button>
+  </div>
+</section>
+
+<section id="projects" class="band">
+  <div class="wrap">
+    <h2 data-zh="项目">Projects</h2>
+    <p class="note" data-zh="这是原型：以下六个项目、个人介绍和联系方式都是示例，等真实内容替换。">This is a prototype. The six projects, the profile and the contact details are samples, waiting for the real ones.</p>
+    <div class="lanes" id="lanes" role="group" aria-label="Filter projects"></div>
+    <ul id="list"></ul>
+  </div>
+</section>
+
+<section id="about" class="band about">
+  <div class="wrap two">
+    <div>
+      <h2 data-zh="关于我">About</h2>
+      <p data-zh="示例介绍：我喜欢把一个想法从原理图一路做到能放在桌上的东西。画板子、焊接、写固件、调试，每一步我都自己来，也都会记录下来。">Sample introduction: I like taking an idea from schematic to something that sits on a desk and works. I lay out the board, solder it, write the firmware and debug it, and I keep notes on every step.</p>
+      <p data-zh="这间办公室建在小行星上，因为真的有一颗富含金属的小行星叫 Psyche（灵神星）。">The office sits on an asteroid because there is a real, metal-rich one named Psyche.</p>
+    </div>
+    <dl id="facts"></dl>
+  </div>
+</section>
+
+<section id="contact" class="band contact">
+  <div class="wrap two">
+    <div><h2 data-zh="联系我">Get in touch</h2>
+    <p data-zh="正式上线前，这里会换成真实的邮箱、代码主页和简历下载。">Before launch, these become a real email address, code profile and résumé.</p></div>
+    <ul id="ways"></ul>
+  </div>
+  <footer class="wrap"><span>Koala's Office</span><a href="#top" data-zh="回到顶部">Back to top</a></footer>
+</section>
+</main>
+<dialog id="sheet" aria-labelledby="dt"><div id="body"></div></dialog>
+<script src="content.js"></script>
+<script src="main.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="models.js"></script>
+<script src="scene.js"></script>
+</body></html>
