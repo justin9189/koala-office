@@ -111,7 +111,7 @@ const PINS=[
  {id:"india",x:-2.52,y:.84,w:1.22,h:1.3,r:.075,fix:[["pin",.44,.06,"red"]]},
  {id:"media",x:2.30,y:.78,w:1.6,h:1.28,r:.055,fix:[["tape",.04,.05,130,-.75],["tape",.96,.04,130,.7]]},
  {id:"pin",x:.66,y:.93,w:1.26,h:1.18,r:.09,ay:.6,paper:"cream",fix:[["pin",.5,.05,"green"]]},
- {id:"me",x:-.32,y:-.46,w:1.0,h:1.04,r:.08,ay:.12,img:"portrait.jpg",href:"#about",zh:"关于我",en:"About me",fix:[["tape",.5,.0,130,.1]]},
+ {id:"me",x:-.27,y:-.43,w:1.0,h:1.04,r:.08,ay:.12,img:"portrait.jpg",href:"#about",zh:"关于我",en:"About me",fix:[["tape",.5,.0,130,.1]]},
  {id:"data",x:-2.08,y:-.52,w:1.66,h:1.16,r:-.075,ay:.2,paper:"cream",fold:1,fix:[["pin",.55,.05,"green"]]},
  {id:"robot",x:.90,y:-.58,w:1.46,h:1.2,r:-.045,fix:[["clip",.2,.03],["pin",.62,.05,"red"]]},
  {id:"hello",x:2.36,y:-.66,w:1.12,h:1.0,r:.10,href:"#contact",zh:"联系我",en:"Contact",fix:[["pin",.5,.08,"red"]]}];

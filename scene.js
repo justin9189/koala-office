@@ -181,7 +181,7 @@ function hit(e){const r=cv.getBoundingClientRect();pt.set((e.clientX-r.left)/r.w
   const h=ray.intersectObjects(pins.map(o=>o.m)).sort((a,b)=>b.object.renderOrder-a.object.renderOrder)[0];
   return h&&!(where===0&&ray.intersectObject(her)[0]&&blocked(h.point))?h.object.userData.id:null}
 // Behind the head a pin cannot be pressed until the view leans in
-const blocked=p=>Math.abs(p.x-BX+1.2)<.6&&p.y<BY-1.05;
+const blocked=p=>Math.abs(p.x-BX+1.26)<.34&&p.y<BY-1.0;
 // Things in the room: centre and half size in the picture, layer depth, name shown on hover, and what a click does
 const ITEMS={candle:{u:.2404,v:.64,a:.021,b:.05,z:.9,zh:()=>flameOn?"吹灭蜡烛":"点蜡烛",en:()=>flameOn?"Blow out":"Light the candle",do:()=>{flameOn=!flameOn;puffed=flameOn?-9:clock;if(calm)draw(0)}},
  lamp:{u:.231,v:.58,a:.058,b:.115,z:.9,zh:()=>lampOn?"关灯":"开灯",en:()=>lampOn?"Lamp off":"Lamp on",do:()=>toggle()},
