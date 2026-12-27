@@ -1,127 +1,102 @@
-// All project content lives here. Replace the samples with real projects.
-// For a real project: set sample:false, add photo:"photos/x.jpg" and code:"https://github.com/..."
+// All project and profile content lives here, in English (en) and Chinese (zh).
+// Each project's id matches a 3D model of the same name in models.js.
+// Optional per project: code:"https://github.com/..." adds a code link; file:"main.c" with src:`...` shows a code block.
 const LANES=[
  {id:"all",en:["Everything","All six projects"],zh:["全部","六个项目都在这里"]},
- {id:"pcb",en:["Circuit boards","Schematic, layout, soldering"],zh:["电路板","原理图、布线、焊接"]},
- {id:"mcu",en:["Microcontrollers","Firmware, sensors, control"],zh:["单片机","固件、传感器、控制"]},
- {id:"code",en:["Software","Tools, scripts, test code"],zh:["软件","工具、脚本、测试代码"]}];
+ {id:"overseas",en:["Overseas business","Market research, B2B, localisation"],zh:["海外业务","市场研究、B2B、本地化"]},
+ {id:"content",en:["Content and events","Articles, accounts, festival"],zh:["内容与活动","文章、账号、电影节"]},
+ {id:"tech",en:["Product and engineering","Radar, data site, robot"],zh:["产品与工科","雷达、数据网站、机器人"]}];
 const PROJECTS=[
-{id:"board",sample:true,lanes:["pcb","mcu"],tags:"STM32, KiCad, C",
- en:{short:"Dev board",name:"Microcontroller dev board",line:"A small four-layer board that breaks out every pin of an STM32 and powers itself from USB-C.",
-  why:"A first board teaches the whole chain: choosing parts, drawing the schematic, routing, ordering and bringing it up on the bench.",did:"Schematic and layout, hand assembly, and the first firmware that proves the clock, power and pins all work.",result:"Add one measured result here, such as supply ripple or current draw.",flow:["USB-C 5 V","3.3 V regulator","STM32","Pin headers"]},
- zh:{short:"开发板",name:"单片机开发板",line:"一块四层小板，引出 STM32 的全部引脚，用 USB-C 供电。",
-  why:"第一块板子能走完整个流程：选型、画原理图、布线、打样，再到上电调试。",did:"原理图和布线、手工焊接，以及验证时钟、电源和引脚的第一版固件。",result:"这里填一个实测结果，例如电源纹波或工作电流。",flow:["USB-C 5 V","3.3 V 稳压","STM32","排针"]},
- file:"main.c",src:`#include "stm32f4xx.h"
-
-// First sign of life: toggle the LED on PA5.
-int main(void) {
-  RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN;
-  GPIOA->MODER = (GPIOA->MODER & ~GPIO_MODER_MODER5)
-               | GPIO_MODER_MODER5_0;      // PA5 as output
-
-  while (1) {
-    GPIOA->ODR ^= GPIO_ODR_OD5;
-    for (volatile uint32_t i = 0; i < 400000; i++) { }
-  }
-}`},
-{id:"scope",sample:true,lanes:["pcb","mcu"],tags:"ADC, DMA, analog front end",
- en:{short:"Oscilloscope",name:"Pocket oscilloscope",line:"A single-channel oscilloscope that samples a signal, finds the trigger point and draws a steady trace.",
-  why:"Building the instrument is the quickest way to understand what a real one is telling you.",did:"Input divider and buffer, sampling through DMA, edge trigger and the drawing code.",result:"Add one measured result here, such as usable bandwidth.",flow:["Probe","Buffer","ADC and DMA","Trigger","Display"]},
- zh:{short:"示波器",name:"口袋示波器",line:"单通道示波器：采样信号，找到触发点，画出稳定的波形。",
-  why:"想看懂仪器在说什么，最快的办法是自己做一台。",did:"输入分压和缓冲、DMA 采样、边沿触发和绘图代码。",result:"这里填一个实测结果，例如可用带宽。",flow:["探头","缓冲","ADC 与 DMA","触发","显示"]},
- file:"trigger.c",src:`#include <stddef.h>
-#include <stdint.h>
-
-// Index of the first rising edge through \`level\`, or -1.
-// \`hyst\` keeps noise near the level from firing the trigger.
-int find_trigger(const uint16_t *s, size_t n,
-                 int level, int hyst) {
-  int armed = 0;
-  for (size_t i = 0; i < n; i++) {
-    if (s[i] < level - hyst) armed = 1;
-    else if (armed && s[i] >= level) return (int)i;
-  }
-  return -1;
-}`},
-{id:"motor",sample:true,lanes:["pcb","mcu"],tags:"Brushless motor, PWM, C",
- en:{short:"Motor driver",name:"Brushless motor driver",line:"A driver board that turns a brushless motor smoothly by controlling its current instead of just its voltage.",
-  why:"Motor control puts power electronics, sensing and fast maths on one small board.",did:"Power stage, current sensing, and the control loop that runs on every PWM cycle.",result:"Add one measured result here, such as speed error under load.",flow:["Battery","Power stage","Motor","Current sense","Control loop"]},
- zh:{short:"电机驱动",name:"无刷电机驱动器",line:"通过控制电流（而不只是电压）让无刷电机平稳转动的驱动板。",
-  why:"电机控制把功率电子、采样和快速运算放在了同一块小板上。",did:"功率级、电流采样，以及每个 PWM 周期都会运行的控制环。",result:"这里填一个实测结果，例如带载时的转速误差。",flow:["电池","功率级","电机","电流采样","控制环"]},
- file:"foc.c",src:`#include <math.h>
-
-typedef struct { float d, q; } dq_t;
-
-// Clarke and Park transforms: two phase currents in,
-// steady d/q currents out (assumes ia + ib + ic = 0).
-dq_t to_dq(float ia, float ib, float theta) {
-  float alpha = ia;
-  float beta  = (ia + 2.0f * ib) * 0.57735027f;
-  float s = sinf(theta), c = cosf(theta);
-  return (dq_t){  alpha * c + beta * s,
-                 -alpha * s + beta * c };
-}`},
-{id:"node",sample:true,lanes:["mcu"],tags:"ESP32, low power, Wi-Fi",
- en:{short:"Weather node",name:"Solar weather node",line:"An outdoor sensor that wakes up, sends temperature and humidity, and goes back to sleep.",
-  why:"Running for months on a small battery makes every milliamp and every second awake matter.",did:"Sensor board, sleep schedule, wireless upload and a simple weatherproof case.",result:"Add one measured result here, such as sleep current or days between charges.",flow:["Solar panel","Battery","ESP32","Sensor","Wi-Fi"]},
- zh:{short:"气象节点",name:"太阳能气象节点",line:"户外传感器：醒来，发送温湿度，然后继续休眠。",
-  why:"想靠一块小电池撑几个月，每一毫安、每一秒唤醒时间都要算清楚。",did:"传感器板、休眠策略、无线上传和简单的防水外壳。",result:"这里填一个实测结果，例如休眠电流或续航天数。",flow:["太阳能板","电池","ESP32","传感器","Wi-Fi"]},
- file:"node.ino",src:`#include "esp_sleep.h"
-
-constexpr uint64_t SLEEP_US = 10ULL * 60 * 1000000;  // 10 minutes
-RTC_DATA_ATTR uint32_t wakes = 0;   // survives deep sleep
-
-void setup() {
-  Serial.begin(115200);
-  wakes++;
-  Serial.printf("wake %u\\n", (unsigned)wakes);
-
-  // Read the sensor and send the values here.
-
-  esp_sleep_enable_timer_wakeup(SLEEP_US);
-  esp_deep_sleep_start();           // never returns
-}
-
-void loop() {}`},
-{id:"plot",sample:true,lanes:["code"],tags:"Python, pyserial, testing",
- en:{short:"Serial plotter",name:"Serial data plotter",line:"A desktop tool that reads values from a board over USB and draws them live, so problems show up at once.",
-  why:"Scrolling numbers hide problems that a line on a chart makes obvious.",did:"Serial reader, tolerant parser, live chart and logging to CSV.",result:"Add one measured result here, such as the sample rate it keeps up with.",flow:["Board","USB serial","Parser","Live chart","CSV log"]},
- zh:{short:"串口绘图",name:"串口数据绘图工具",line:"桌面小工具：通过 USB 读取板子的数据并实时画出来，问题一眼就能看到。",
-  why:"滚动的数字会掩盖问题，画成曲线就很明显。",did:"串口读取、容错解析、实时图表和 CSV 记录。",result:"这里填一个实测结果，例如能跟上的采样率。",flow:["板子","USB 串口","解析","实时图表","CSV 记录"]},
- file:"reader.py",src:`import serial
-
-def parse(line: bytes) -> list[float] | None:
-    """Turn b'1.2,3.4\\r\\n' into [1.2, 3.4]; None if garbled."""
-    try:
-        return [float(x) for x in line.decode("ascii").split(",")]
-    except (UnicodeDecodeError, ValueError):
-        return None
-
-def stream(port: str, baud: int = 115200):
-    with serial.Serial(port, baud, timeout=1) as link:
-        while True:
-            values = parse(link.readline())
-            if values:
-                yield values`},
-{id:"rover",sample:true,lanes:["mcu","code"],tags:"Arduino, PID, C++",
- en:{short:"Line rover",name:"Line-following rover",line:"A two-wheel robot that follows a line on the floor and slows down before it hits anything.",
-  why:"It is a compact way to show sensing, control and mechanics working together.",did:"Chassis, sensor wiring, motor control and tuning the steering loop.",result:"Add one measured result here, such as lap time or top speed on the line.",flow:["Line sensors","Steering loop","Motor driver","Wheels"]},
- zh:{short:"循迹小车",name:"循迹小车",line:"两轮小车，沿着地面的线行驶，遇到障碍前会减速。",
-  why:"它用很小的体量展示了传感、控制和机械如何配合。",did:"底盘、传感器接线、电机控制和转向环调参。",result:"这里填一个实测结果，例如单圈时间或最高循迹速度。",flow:["循迹传感器","转向控制","电机驱动","车轮"]},
- file:"steer.cpp",src:`struct Pid {
-  float kp, ki, kd;
-  float sum = 0, last = 0;
-
-  // error: line position, negative = left. dt in seconds.
-  float step(float error, float dt) {
-    sum += error * dt;
-    if (sum >  1.0f) sum =  1.0f;   // stop the integral running away
-    if (sum < -1.0f) sum = -1.0f;
-    float slope = (error - last) / dt;
-    last = error;
-    return kp * error + ki * sum + kd * slope;
-  }
-};`}];
-const FACTS={en:[["Degree","University, degree and year to be added"],["Looking for","Role or programme, and location, to be added"],["Boards","Schematic capture, layout, soldering (sample)"],["Firmware","C and C++ on microcontrollers (sample)"],["Software","Python tools and test scripts (sample)"]],
- zh:[["学历","学校、专业、年份待补"],["目标","岗位或申请项目、地点待补"],["电路板","原理图、布线、焊接（示例）"],["固件","单片机上的 C 和 C++（示例）"],["软件","Python 工具和测试脚本（示例）"]]};
-const WAYS={en:[["Email","To be added"],["GitHub","To be added"],["LinkedIn","To be added"],["Résumé PDF","To be added"]],zh:[["邮箱","待补"],["GitHub","待补"],["LinkedIn","待补"],["简历 PDF","待补"]]};
+{id:"india",lanes:["overseas","content"],
+ en:{short:"Market research",name:"India market research",role:"Overseas content operations intern, Shenzhen Zhidong Xinsheng Technology",
+  line:"From trending topics to market insights: finding what people in India and other markets care about, and turning it into articles.",
+  stats:[["100+","articles completed independently"],["4 months","internship"],["6","markets: India, Thailand, Indonesia, UK, France, Italy"]],
+  parts:[["My contribution",["Found and screened local trending topics in India, organised the research and handed it over to the team.","Delivered overseas trending content every day.","Built weekly themed features for A/B tests in specific regions.","Wrote seasonal features, including Ramadan, Lunar New Year and wedding season in Indonesia, and Songkran in Thailand."]],
+   ["My approach",["Judge each topic on three things: timeliness, relevance and content value.","Review the click-through rate of my own articles, then reflect and adjust."]],
+   ["Key skills",["Trend analysis: spotting topics and judging their value.","Information structuring: sorting many sources into clear themes.","Execution and ownership: from finding the topic to delivering the piece."]]]},
+ zh:{short:"市场研究",name:"印度市场热点研究",role:"海外内容运营实习生，深圳智动新生科技有限公司",
+  line:"从热点话题到市场洞察：找到印度等海外市场的用户在关心什么，再把它变成文章。",
+  stats:[["100+","篇独立完成的文章"],["4 个月","实习时长"],["6","个市场：印度、泰国、印尼、英国、法国、意大利"]],
+  parts:[["我的贡献",["主动搜集、筛选印度当地热点，整理研究资料，完成团队交接。","每日输送海外热点内容。","每周制作 A/B test 相关的专题内容，为海外特定地区制定专题模块。","整理和创作节庆专题，包括印尼斋月、印尼中国新年、印尼婚礼季和泰国泼水节。"]],
+   ["我的方法",["从时效性、相关性、内容价值三个维度判断热点的内容潜力。","对自己输出的文章做 CTR 复盘、反思和总结。"]],
+   ["关键能力",["热点识别与内容价值判断。","多来源信息整理与专题归类。","从选题搜集到内容交付的执行能力。"]]]}},
+{id:"b2b",lanes:["overseas"],
+ en:{short:"B2B marketing",name:"Radar B2B global marketing",role:"Overseas product intern, Shenzhen Cheng-Tech",
+  line:"From technical specifications to business value: taking a millimetre-wave radar company to an overseas audience.",
+  stats:[["5","platforms set up: LinkedIn, Facebook, X, Reddit, YouTube"],["0 to 1","built the company's Taobao store"]],
+  parts:[["Global account setup",["Built the company's overseas social media accounts from zero.","Prepared the content and unified the brand's image and public information overseas."]],
+   ["LinkedIn content",["Chose topics independently and planned the content themes.","Kept publishing product introductions, technology explainers and industry content."]],
+   ["Product and market",["Learned the radar products' specifications, technical features and uses.","Explored the path from domestic e-commerce to overseas B2B, including research for an Alibaba.com store and an independent overseas site.","Presented and demonstrated the products to outside audiences."]]],
+  shots:[["linkedin-post.jpg","A post on the company's LinkedIn page"]]},
+ zh:{short:"B2B 营销",name:"雷达 B2B 海外营销",role:"海外产品实习生，深圳承泰科技股份有限公司",
+  line:"从技术参数到商业价值：把一家毫米波雷达公司带到海外受众面前。",
+  stats:[["5","个平台：领英、Facebook、X、Reddit、YouTube"],["从 0 到 1","建立公司淘宝网店"]],
+  parts:[["海外账号搭建",["从零建立公司海外社交媒体账号矩阵。","完成内容搭建，统一海外品牌形象与对外展示信息。"]],
+   ["领英内容运营",["独立思考选题方向，规划内容主题。","持续更新产品介绍、技术科普及行业相关内容。"]],
+   ["产品与市场理解",["熟悉公司毫米波雷达产品参数、技术特点及应用场景。","探索从国内电商展示到海外 B2B 推广的路径，并筹备调研阿里巴巴国际站和海外独立站。","负责公司产品对外宣讲以及展示。"]]],
+  shots:[["linkedin-post.jpg","公司领英主页上的一篇内容"]]}},
+{id:"data",lanes:["tech"],
+ en:{short:"Radar data site",name:"Radar data site and testing",role:"Overseas product intern, Shenzhen Cheng-Tech",
+  line:"A website I built with AI so the team can organise and upload radar datasets, alongside hands-on product testing.",
+  stats:[],
+  parts:[["The data site",["Developed a data storage website independently with the help of AI.","Makes it easier to organise and upload datasets."]],
+   ["Product testing",["Helped test the millimetre-wave radar products.","Learned what each product does and what its specifications mean."]]],
+  shots:[["superradar.jpg","The radar product area of the data site"],["radar-test-car.jpg","A radar test car on the track"]]},
+ zh:{short:"雷达数据网站",name:"雷达数据网站与产品测试",role:"海外产品实习生，深圳承泰科技股份有限公司",
+  line:"用 AI 自主研发的数据存储网站，方便团队整理和上传雷达数据集，同时参与产品实测。",
+  stats:[],
+  parts:[["数据网站",["使用 AI 自主研发数据存储网站。","便于数据集整理以及上传。"]],
+   ["产品测试",["协助毫米波雷达产品测试。","了解公司产品的功能和参数。"]]],
+  shots:[["superradar.jpg","数据网站的雷达产品平台页面"],["radar-test-car.jpg","跑道上的雷达测试小车"]]}},
+{id:"pin",lanes:["content","overseas"],
+ en:{short:"Film festival",name:"THE PIN youth film festival",role:"Internship, Shenzhen secondary school student federation",
+  line:"Planning and promoting a youth film festival in China and abroad, from the call for films to the awards ceremony.",
+  stats:[["Hundreds","of films submitted"],["2024","member of the first THE PIN curation team"]],
+  parts:[["Planning and promotion",["Planned events in China and overseas, and promoted them across platforms.","Took the project to a global audience, which brought in several hundred submissions."]],
+   ["Ceremony and community",["Curated the awards ceremony.","Helped design community merchandise, and ran and grew the community."]],
+   ["Partnerships",["Worked with business partners and settled the final advertising plan."]]],
+  shots:[["the-pin.jpg","The festival's outdoor installation"]]},
+ zh:{short:"青年电影节",name:"THE PIN 海内外青年电影节",role:"实习，深圳中学生社联",
+  line:"策划并向海内外推广一个青年电影节，从征集作品一直到颁奖典礼。",
+  stats:[["数百部","投稿作品"],["2024","第一届 THE PIN 策展团队成员"]],
+  parts:[["策划与宣传",["海内外活动策划，以及海内外各平台活动宣传。","项目全球推广，吸引数百部投稿作品。"]],
+   ["典礼与社群",["颁奖典礼活动策展。","参与社群周边设计，运营维护并扩大相关社群。"]],
+   ["商务合作",["商务对接以及敲定最终的广告投放方案。"]]],
+  shots:[["the-pin.jpg","电影节的户外装置"]]}},
+{id:"media",lanes:["content"],
+ en:{short:"WeChat account",name:"white and poem",role:"Personal WeChat official account",
+  line:"My own account, where I write about internships, university life and travel.",
+  stats:[["10,699","followers"],["100k+","reads on the most-read article shown"],["27k","reads on “My internship, a rain in their hearts”"]],
+  parts:[["Series",["Internships","University life","Travel"]],
+   ["Find it",["Search for “white and poem” in WeChat official accounts."]]],
+  shots:[["wechat-internship.jpg","Internship series"],["wechat-university.jpg","University series"],["wechat-travel.jpg","Travel series and follower count"]]},
+ zh:{short:"个人公众号",name:"white and poem",role:"个人微信公众号",
+  line:"我自己运营的公众号，写实习、大学生活和旅行。",
+  stats:[["10,699","人关注"],["10万+","阅读：《再见，红岭中学。》"],["2.7万","阅读：《我的实习，他们心底的一场雨》"]],
+  parts:[["内容系列",["实习特辑","大学生活特辑","旅行特辑"]],
+   ["在哪里看",["在微信里搜索公众号“white and poem”。"]]],
+  shots:[["wechat-internship.jpg","实习特辑"],["wechat-university.jpg","大学生活特辑"],["wechat-travel.jpg","旅行特辑与关注人数"]]}},
+{id:"robot",lanes:["tech"],
+ en:{short:"Robot vacuum",name:"A robot vacuum from scratch",role:"University engineering project, Shenzhen Technology University",
+  line:"A team engineering project to build a robot vacuum from scratch, graded A.",
+  stats:[["A","project grade"]],
+  parts:[["What it shows",["Solid logic and data skills from a STEM background.","Enough technical understanding to work well with engineering teams.","The habit of looking at user behaviour through data, then improving the content strategy."]],
+   ["Tools",["MATLAB and related engineering software for simulation and implementation.","Some experience with embedded development and FPGA design."]]],
+  shots:[["robot-report.jpg","Pages from the project report"]]},
+ zh:{short:"扫地机器人",name:"从零开始制作扫地机器人",role:"学校工程实践项目，深圳技术大学",
+  line:"和团队一起从零做出一台扫地机器人的工程实践项目，获得 A 等级评分。",
+  stats:[["A","项目评级"]],
+  parts:[["体现的能力",["STEM 背景，具备扎实的逻辑分析与数据处理能力。","具备基础技术理解能力，能够与技术团队高效沟通。","能够从数据角度分析用户行为并优化内容策略。"]],
+   ["工具",["使用 MATLAB 等工程软件进行仿真与实现。","具备一定的嵌入式开发与 FPGA 设计经验。"]]],
+  shots:[["robot-report.jpg","项目报告节选"]]}}];
+const FACTS={en:[["Degree","Undergraduate, Electronic Science and Technology, Shenzhen Technology University"],["GPA","3.2 / 4.0"],["Looking for","Overseas product, operations or sales roles"],["Based in","Shenzhen, Guangdong"],["English","Fluent"],["Off work","Reading, music, badminton"]],
+ zh:[["学历","深圳技术大学，电子科学与技术专业，本科"],["绩点","3.2 / 4.0"],["求职意向","海外产品、海外运营、海外销售"],["所在地","广东省深圳市"],["英语","表达流利"],["兴趣","阅读、音乐、羽毛球"]]};
+// Three rows of three: how I work, how I see overseas business, where I am heading
+const TRIOS=[
+ {en:["Three words",[["Persistence","I believe meaningful progress comes from showing up, again and again."],["Versatility","I thrive at the intersection of different disciplines."],["Ownership","I don't just take on tasks. I take ownership of outcomes."]]],
+  zh:["用三个词了解我",[["坚持","真正的成果从不是昙花一现，而是日积月累。"],["多面性","在不同工作领域和角色之间切换，做好沟通与交流，发挥出自己最大的综合能力。"],["主动意识","不只完成被分配的任务，而是主动发现问题、实时报备、寻找解决方案，并对最终结果负责。"]]]},
+ {en:["How I see overseas business",[["Market understanding","Understand a market, don't copy one. Match what it needs with the core problem the product solves."],["Localisation","More than translation. Each market gets its own way of operating."],["Long-term growth","Build lasting value over short-term exposure. Keep the big picture in view and adjust as things change."]]],
+  zh:["对海外业务的理解",[["市场理解","理解市场，而不是复制市场。对齐市场的需求，以及产品所能解决的核心痛点。"],["本地化","本地化，而不只是翻译。面对不同的海外市场，用有针对性的运营方式推进业务。"],["长期增长","建立长期价值，而不是追求短期曝光。有大局意识，并实时灵活调整。"]]]},
+ {en:["From learning to leading",[["0–2 years","Build a strong foundation: overseas markets, user needs, content strategy, data analysis and cross-cultural communication."],["3–5 years","Become an independent business owner: run a regional market or project, and turn insight into results across teams."],["5+ years","Drive global business growth: connect global markets with a company's core business."]]],
+  zh:["从能力积累，到独立负责",[["0–2 年","打好基础：深入理解海外市场、用户需求与内容生态，建立市场研究、内容策略、数据分析和跨文化沟通能力。"],["3–5 年","独立负责区域市场或业务项目，推动跨部门协作，将市场洞察转化为实际业务成果。"],["5 年以上","具备全球化业务视野，统筹市场、产品、品牌与商业资源，成为连接全球市场与企业核心业务的复合型人才。"]]]}];
+const WAYS=[[{en:"Phone",zh:"电话"},"+86 158 1448 3568","tel:+8615814483568"],[{en:"Email",zh:"邮箱"},"kaolaxu445@gmail.com","mailto:kaolaxu445@gmail.com"],[{en:"QQ Mail",zh:"QQ 邮箱"},"2992350610@qq.com","mailto:2992350610@qq.com"],[{en:"WeChat account",zh:"公众号"},"white and poem"]];
