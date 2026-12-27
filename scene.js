@@ -79,14 +79,16 @@ const meteors=[0,1,2,3,4,5,6].map(()=>{const m=new T.Mesh(new T.PlaneGeometry(22
 // ---------- Painted layers ----------
 const W=new T.Group();S.add(W);const tl=new T.TextureLoader(),soft=(()=>{const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d"),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,"#fff");g.addColorStop(.45,"#fff5");g.addColorStop(1,"#fff0");x.fillStyle=g;x.fillRect(0,0,128,128);return new T.CanvasTexture(c)})();
 const at=(u,v,z)=>[(u-.5)*WD*(D0-z)/D0,(.5-v)*HT*(D0-z)/D0,z];
+// Daylight: lifts the darker paint most, a little more in the reds, and leaves white alone
+const SUN="vec3 sun(vec3 c,float k){return 1.-pow(1.-clamp(c,0.,1.),1.+vec3(1.06,.91,.64)*k);}";
 const drawn={ink:{value:0},lit:{value:calm?1:0}},LAMP=[0.2592,0.5160];let waiting=12;
 // One drawn layer: a colour wash, its ink lines, and the moment at which each line is drawn. `box` is the part of the picture it covers.
 const layer=(f,z,box=[0,0,1,1])=>{const k=(D0-z)/D0,[a,b,c,d]=box,w=(c-a)*WD*k,h=(d-b)*HT*k,t=(n,s)=>tl.load(`paint/${f}${n}.webp`,x=>{x.anisotropy=8;waiting--;if(calm)draw(0)});
-  const m=new T.Mesh(new T.PlaneGeometry(w,h).translate(0,h/2,0),new T.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,uniforms:{fill:{value:t("")},line:{value:t("-line")},time:{value:t("-time")},ink:drawn.ink,lit:drawn.lit,op:{value:1},hot:{value:0},back:{value:z===0?1:0},box:{value:new T.Vector4(a,1-d,c-a,d-b)}},
+  const m=new T.Mesh(new T.PlaneGeometry(w,h).translate(0,h/2,0),new T.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,uniforms:{fill:{value:t("")},line:{value:t("-line")},time:{value:t("-time")},ink:drawn.ink,lit:drawn.lit,op:{value:1},day:{value:f==="her"?.52:.86},hot:{value:0},back:{value:z===0?1:0},box:{value:new T.Vector4(a,1-d,c-a,d-b)}},
     vertexShader:"varying vec2 q,p;uniform vec4 box;void main(){q=uv;p=box.xy+uv*box.zw;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-    fragmentShader:`varying vec2 q,p;uniform sampler2D fill,line,time;uniform float ink,lit,op,hot,back;
+    fragmentShader:SUN+`varying vec2 q,p;uniform sampler2D fill,line,time;uniform float ink,lit,op,hot,back,day;
 float h(vec2 v){return fract(sin(dot(v,vec2(127.1,311.7)))*43758.5);}float n(vec2 v){vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-void main(){vec4 c=texture2D(fill,q);float l=texture2D(line,q).r,t=texture2D(time,q).r;l*=smoothstep(t-.02,t+.02,ink*1.08-.03);
+void main(){vec4 c=texture2D(fill,q);c.rgb=sun(c.rgb,day*(.80+.30*smoothstep(.35,.95,p.x)));float l=texture2D(line,q).r,t=texture2D(time,q).r;l*=smoothstep(t-.02,t+.02,ink*1.08-.03);
 vec2 o=mix(vec2(${LAMP[0]},${1-LAMP[1]}),vec2(.54,.53),lit),e=(p-o)/vec2(.60,.60);float rough=(n(p*vec2(9.,6.))-.5)*.13+(n(p*vec2(34.,17.))-.5)*.07+(n(p*vec2(150.,22.))-.5)*.035,d=length(e)+rough;
 float m=smoothstep(.0,.13,p.x+rough*.4)*smoothstep(.0,.06,1.-p.y+rough*.15)*smoothstep(0.,.04,p.y)*smoothstep(0.,.035,1.-p.x+rough*.06);m=mix(1.,m,back);float w=smoothstep(0.,.17,lit*1.07-d)*smoothstep(0.,.05,lit)*m;l*=m;vec3 dark=vec3(.13,.105,.095),chalk=vec3(.95,.91,.83);
 vec3 fillc=c.rgb*w*(1.+hot*.14),pen=mix(chalk*(.86+hot*.14),dark,smoothstep(.15,.6,w));float body=mix(c.a,w*c.a,back)*smoothstep(0.,.12,ink);l*=.94;
@@ -125,9 +127,9 @@ const flame=(()=>{const{c,x,t}=live(64,110),g=x.createRadialGradient(32,80,3,32,
 // Paper takes the lamp light the way the room does: chalk at night, colour once the wash reaches it, warmer near the lamp
 const paperMat=()=>new T.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,uniforms:{day:{value:null},night:{value:null},lit:drawn.lit,op:{value:0},up:{value:0}},
  vertexShader:`varying vec2 q,p;void main(){q=uv;vec4 w=modelMatrix*vec4(position,1.);p=vec2(w.x/${WD.toFixed(4)}+.5,w.y/${HT.toFixed(4)}+.5);gl_Position=projectionMatrix*viewMatrix*w;}`,
- fragmentShader:`varying vec2 q,p;uniform sampler2D day,night;uniform float lit,op,up;void main(){vec4 a=texture2D(day,q),b=texture2D(night,q);vec2 l=vec2(${LAMP[0]},${1-LAMP[1]}),o=mix(l,vec2(.54,.53),lit),e=(p-o)/.6;float r=(sin(p.x*61.)+sin(p.y*83.+p.x*20.))*.018;
+ fragmentShader:SUN+`varying vec2 q,p;uniform sampler2D day,night;uniform float lit,op,up;void main(){vec4 a=texture2D(day,q),b=texture2D(night,q);vec2 l=vec2(${LAMP[0]},${1-LAMP[1]}),o=mix(l,vec2(.54,.53),lit),e=(p-o)/.6;float r=(sin(p.x*61.)+sin(p.y*83.+p.x*20.))*.018;
  float w=max(smoothstep(0.,.17,lit*1.07-length(e)-r)*smoothstep(0.,.05,lit),up);float d=length((p-l)*vec2(1.,.62));vec3 warm=mix(vec3(1.03,.95,.80),vec3(.84,.79,.71),smoothstep(.04,.46,d));a.rgb*=mix(warm,vec3(1.,.97,.92),up*.7);
- vec4 c=mix(b,a,w);gl_FragColor=vec4(c.rgb,c.a*op);}`});
+ a.rgb=sun(a.rgb,.38);vec4 c=mix(b,a,w);gl_FragColor=vec4(c.rgb,c.a*op);}`});
 const tex=c=>{const t=new T.CanvasTexture(c);t.anisotropy=8;return t};
 function wear(m,[a,b]){const u=m.material.uniforms;u.day.value?.dispose();u.night.value?.dispose();u.day.value=tex(a);u.night.value=tex(b)}
 const sheetMesh=p=>new T.Mesh(new T.PlaneGeometry(p.w+2*PAD/U,p.h+2*PAD/U),paperMat());
@@ -217,7 +219,7 @@ function draw(dt){
   if(waiting<=0)shown+=calm?9:dt;const lean=max(0,min(1,(mix-.3)/.55)),U=drawn;
   U.ink.value=calm?1:min(1,shown/2.6);if(!lampSet&&shown>2.1)toggle(true);
   const goal=lampOn?1:0,was=U.lit.value;if(!calm)U.lit.value+=Math.sign(goal-was)*min(Math.abs(goal-was),dt/(goal?1.7:.7));const lit=ease(U.lit.value),flick=lampOn&&U.lit.value<.3?.6+.4*Math.sign(sin(clock*46)):1;
-  const isHot=k=>hot==="i:"+k?1:0;for(const[m,h]of[[koala,isHot("koala")]])m.material.uniforms.hot.value+=(h-m.material.uniforms.hot.value)*(calm?1:min(1,dt*9));
+  for(const m of[deck.m,orb.m])m.color.setScalar(1+.24*lit);const isHot=k=>hot==="i:"+k?1:0;for(const[m,h]of[[koala,isHot("koala")]])m.material.uniforms.hot.value+=(h-m.material.uniforms.hot.value)*(calm?1:min(1,dt*9));
   for(const m of[desk,her,koala]){m.material.uniforms.op.value=1-lean;m.visible=lean<1}
   her.position.y=at(0,1,1.7)[1]+sin(clock*1.3)*.01;her.scale.y=1+sin(clock*1.3)*.0016;W.position.y=0;
   {const t=(clock-hop)/.75,j=t<1?Math.abs(sin(t*PI*2))*(1-t):0,b=1+sin(clock*1.7)*.004+(isHot("koala")?.012*sin(clock*9):0);koala.position.y=koala.userData.y+j*.34;koala.scale.set(1+(t<1?.07*cos(t*PI*4)*(1-t):0),b-(t<1?.09*cos(t*PI*4)*(1-t):0),1);koala.rotation.z=t<1?sin(t*PI*4)*.05*(1-t):0}

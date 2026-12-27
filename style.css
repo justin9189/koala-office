@@ -75,11 +75,13 @@ dialog::backdrop{background:#000000d9;opacity:0;transition:opacity .35s,overlay 
 @media(max-width:1000px){.nums{max-width:100%}.tools{flex-wrap:wrap;justify-content:flex-end}}
 @media(max-width:640px){.nums{gap:8px 14px;width:auto;justify-content:space-between}.nums b{font-size:18px}.nums span{font-size:12px}.tools button{padding:10px 12px;font-size:15px}.hero:not(.in) #hint{display:none}}
 
-#ring{margin:26px 0 40px}.orbit{position:relative;height:clamp(300px,42vw,min(520px,74svh));touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.orbit:active{cursor:grabbing}
-.orbit img{position:absolute;left:50%;top:50%;width:auto;height:auto;max-width:min(560px,60%);max-height:100%;border:9px solid #f5efe0;border-radius:3px;box-shadow:0 14px 40px #000c;will-change:transform,opacity}
+/* About me: the photos travel round a small planet */
+#ring{margin:10px 0 40px}.orbit{position:relative;height:clamp(420px,50vw,660px);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.orbit:active{cursor:grabbing}
+.orbit>*{position:absolute;left:50%;top:0;will-change:transform}.orbit .photo{width:auto;height:auto;max-width:min(600px,62%);max-height:60%;border:8px solid #f5efe0;border-radius:3px;box-shadow:0 14px 40px #000c}
+.orbit svg{left:0;width:100%;height:100%;overflow:visible;fill:none;stroke:#d9cfbb;stroke-linecap:round;pointer-events:none}.orbit .planet,.orbit .moon{pointer-events:none;max-width:none}.orbit .moon{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6df,#b9a27c 75%);box-shadow:0 0 12px #ffe7b04d}
 .turn{display:flex;justify-content:center;gap:10px;margin-top:22px}.turn button{min-width:96px}
 #facts{columns:2;column-gap:clamp(28px,5vw,72px)}#facts div{break-inside:avoid}
-@media(max-width:640px){.orbit{height:330px}.orbit img{border-width:6px}#facts{columns:1}.turn button{min-width:84px;padding:10px 12px}}
+@media(max-width:640px){.orbit{height:450px}.orbit .photo{border-width:5px;max-height:51%;max-width:58%}#facts{columns:1}.turn button{min-width:84px;padding:10px 12px}}
 
 /* Card pictures are shown whole */
 .pic{background:#0a0908}.pic img,.card:hover img{object-fit:contain;object-position:50% 50%;scale:1}
@@ -90,7 +92,7 @@ dialog::backdrop{background:#000000d9;opacity:0;transition:opacity .35s,overlay 
  .nums{display:grid;grid-template-columns:auto auto;gap:4px 18px;margin-top:8px;width:max-content;max-width:100%}.nums b{font-size:16px;line-height:1.25}.nums span{font-size:12px;line-height:1.3}
  .acts{margin-top:10px;gap:8px}.acts .btn{flex:none;min-height:40px;padding:8px 14px;font-size:14px}
  .tools,.in .tools{left:auto;right:var(--x);translate:none;width:auto;bottom:6px;flex-wrap:nowrap}.tools button{min-height:40px;padding:7px 12px;font-size:14px}.hero:not(.in) #hint{display:none}
- .orbit{height:max(200px,calc(100svh - 170px))}.turn{margin-top:12px}.imgs img{max-height:70svh}.shots.n1 img{max-height:80svh}}
+ .orbit{height:max(230px,calc(100svh - 128px))}.turn{margin-top:12px}.imgs img{max-height:70svh}.shots.n1 img{max-height:80svh}}
 /* The narrowest phones */
 @media(max-width:374px){header{padding:0 12px}.logo svg{width:24px}nav a{padding:10px 5px;font-size:13.5px}nav a::after{inset:auto 5px 5px}#lang{flex:none}#lang span{width:28px;font-size:13px}#lang::before{width:25px;inset:4px auto 4px 3px}#lang[data-on=en]::before{translate:28px 0}
- .nums{display:grid;grid-template-columns:auto auto;justify-content:start;gap:8px 28px}.orbit{height:290px}}
+ .nums{display:grid;grid-template-columns:auto auto;justify-content:start;gap:8px 28px}.orbit{height:400px}}
